@@ -43,9 +43,9 @@ public sealed class EsConnector : IConnector, ISourceConnector, ISinkConnector
     public string ConnectionConfigSchema => """
         { "type": "object", "required": ["url"], "properties": {
             "url": { "type": "string" },
-            "api_key": { "type": "string" },
+            "api_key": { "type": "string", "writeOnly": true },
             "username": { "type": "string" },
-            "password": { "type": "string" },
+            "password": { "type": "string", "writeOnly": true },
             "ca_cert": { "type": "string" },
             "ca_fingerprint": { "type": "string" },
             "insecure": { "type": "boolean" },
