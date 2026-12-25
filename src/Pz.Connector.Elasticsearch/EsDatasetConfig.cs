@@ -7,15 +7,16 @@ namespace Pz.Connector.Elasticsearch;
 
 /// <summary>Per-dataset read options: <c>index</c> (defaults to the entity name), <c>query</c>
 /// (Query DSL as a YAML mapping or a JSON string), <c>page_size</c>, <c>json_fields</c>,
-/// <c>pit_keep_alive</c>.</summary>
+/// <c>pit_keep_alive</c>, <c>partitions</c> (slices read side by side).</summary>
 internal sealed partial record EsDatasetConfig(
-    string Index, string? QueryJson, int PageSize, IReadOnlySet<string> JsonFields, string PitKeepAlive)
+    string Index, string? QueryJson, int PageSize, IReadOnlySet<string> JsonFields, string PitKeepAlive, int Partitions = 1)
 {
     public const int DefaultPageSize = 1000;
     public const int MaxPageSize = 10_000;
     public const string DefaultPitKeepAlive = "5m";
+    public const int MaxPartitions = 32;
 
-    private static readonly string[] KnownKeys = ["index", "query", "page_size", "json_fields", "pit_keep_alive"];
+    private static readonly string[] KnownKeys = ["index", "query", "page_size", "json_fields", "pit_keep_alive", "partitions"];
 
     public static EsDatasetConfig? Parse(DatasetSpec spec, List<string> errors)
     {
@@ -55,6 +56,19 @@ internal sealed partial record EsDatasetConfig(
             }
         }
 
+        var partitions = 1;
+        if (spec.Options.TryGetValue("partitions", out var partitionsRaw) && partitionsRaw is not null)
+        {
+            if (partitionsRaw is IFormattable f && long.TryParse(f.ToString(null, CultureInfo.InvariantCulture), out var n) && n is >= 1 and <= MaxPartitions)
+            {
+                partitions = (int)n;
+            }
+            else
+            {
+                errors.Add($"{prefix}: 'partitions' must be an integer between 1 and {MaxPartitions}");
+            }
+        }
+
         var jsonFields = new HashSet<string>(StringComparer.Ordinal);
         if (spec.Options.TryGetValue("json_fields", out var fieldsRaw) && fieldsRaw is not null)
         {
@@ -88,7 +102,7 @@ internal sealed partial record EsDatasetConfig(
             }
         }
 
-        return errors.Count == start ? new EsDatasetConfig(index, query, pageSize, jsonFields, keepAlive) : null;
+        return errors.Count == start ? new EsDatasetConfig(index, query, pageSize, jsonFields, keepAlive, partitions) : null;
     }
 
     /// <summary>A YAML mapping becomes the equivalent JSON object; a string must already be one.

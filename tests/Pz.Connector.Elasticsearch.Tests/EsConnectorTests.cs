@@ -21,7 +21,7 @@ public sealed class EsConnectorTests
         Assert.Equal(
             ConnectorCapabilities.ColumnPruning | ConnectorCapabilities.BoundedWindow | ConnectorCapabilities.InclusiveWatermarkBound
             | ConnectorCapabilities.Merge | ConnectorCapabilities.ReplaceWrites | ConnectorCapabilities.ReportsStats
-            | ConnectorCapabilities.NestedTypes,
+            | ConnectorCapabilities.NestedTypes | ConnectorCapabilities.PartitionedRead,
             new EsConnector().Capabilities);
     }
 
@@ -37,7 +37,7 @@ public sealed class EsConnectorTests
         Assert.Equal(["url", "api_key", "username", "password", "ca_cert", "ca_fingerprint", "insecure", "timeout", "base_dir"], keys);
         Assert.Equal("object", dataset.RootElement.GetProperty("type").GetString());
         var options = dataset.RootElement.GetProperty("properties").EnumerateObject().Select(p => p.Name).ToList();
-        Assert.Equal(["index", "query", "page_size", "json_fields", "pit_keep_alive", "bulk_size", "bulk_bytes"], options);
+        Assert.Equal(["index", "query", "page_size", "json_fields", "pit_keep_alive", "partitions", "bulk_size", "bulk_bytes"], options);
     }
 
     [Fact]

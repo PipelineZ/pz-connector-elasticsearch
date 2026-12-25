@@ -38,7 +38,7 @@ public sealed class EsConnector : IConnector, ISourceConnector, ISinkConnector
     public ConnectorCapabilities Capabilities =>
         ConnectorCapabilities.ColumnPruning | ConnectorCapabilities.BoundedWindow | ConnectorCapabilities.InclusiveWatermarkBound
         | ConnectorCapabilities.Merge | ConnectorCapabilities.ReplaceWrites | ConnectorCapabilities.ReportsStats
-        | ConnectorCapabilities.NestedTypes;
+        | ConnectorCapabilities.NestedTypes | ConnectorCapabilities.PartitionedRead;
 
     public string ConnectionConfigSchema => """
         { "type": "object", "required": ["url"], "properties": {
@@ -61,6 +61,7 @@ public sealed class EsConnector : IConnector, ISourceConnector, ISinkConnector
             "page_size": { "type": "integer", "minimum": 1, "maximum": 10000 },
             "json_fields": { "type": "array", "items": { "type": "string" } },
             "pit_keep_alive": { "type": "string" },
+            "partitions": { "type": "integer", "minimum": 1, "maximum": 32 },
             "bulk_size": { "type": "integer", "minimum": 1, "maximum": 10000 },
             "bulk_bytes": { "type": "integer", "minimum": 1024 } },
           "additionalProperties": false }
