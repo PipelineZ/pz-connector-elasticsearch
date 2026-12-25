@@ -17,7 +17,7 @@ internal static class EsSearchBuilder
     private static readonly ColumnKind[] CursorKinds = [ColumnKind.Int32, ColumnKind.Int64, ColumnKind.Double, ColumnKind.Timestamp];
 
     public static SearchRequest Build(EsDatasetConfig dataset, ColumnPlan plan, DatasetSpec spec, string pitId,
-        IReadOnlyList<JsonElement>? searchAfter)
+        IReadOnlyList<JsonElement>? searchAfter, int slice = 0)
     {
         var request = new SearchRequest
         {
@@ -29,6 +29,11 @@ internal static class EsSearchBuilder
                 ? new SourceConfig(false)
                 : new SourceConfig(new SourceFilter { Includes = Fields.FromStrings(plan.SourcePaths.ToArray()) }),
         };
+
+        if (dataset.Partitions > 1)
+        {
+            request.Slice = new SlicedScroll { Id = slice, Max = dataset.Partitions };
+        }
 
         var clauses = new List<Query>(2);
         if (dataset.QueryJson is { } user)
